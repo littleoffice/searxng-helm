@@ -46,6 +46,13 @@ The ServiceMonitors need the Prometheus Operator CRDs
 (`monitoring.coreos.com/v1`). They are not gated on a capability check, so
 enabling them on a cluster without the CRDs fails at apply time.
 
+Keep the ServiceMonitors in the release namespace when SearXNG or a relay
+scrapes with a credential. Prometheus Operator reads a ServiceMonitor's
+`basicAuth` and `authorization` Secrets from the ServiceMonitor's own namespace,
+and the chart's scrape Secrets live in the release namespace, so with
+`metrics.serviceMonitor.namespace` set to another one those scrapes fail with
+401. Valkey's ServiceMonitor uses no credential and works from anywhere.
+
 ## SearXNG
 
 ### What SearXNG's /metrics actually is

@@ -141,10 +141,13 @@ no-op that logs and exits 0. Use either:
 hold:
 
 - it has been open for **7 days** (counted from when the PR was opened);
-- it bumps **`searxng/searxng` and/or `littleoffice/mcp-searxng-relay`**. Those
-  carry engine fixes and the relay's security/feature set. A PR that only moves
-  `chainguard/curl`, valkey or its exporter is not mission critical and waits
-  for a person;
+- it bumps **`searxng/searxng`**, which carries engine fixes. A PR that only
+  moves `chainguard/curl`, valkey or its exporter is not mission critical and
+  waits for a person;
+- it does **not** bump `littleoffice/mcp-searxng-relay`. Renovate follows the
+  relay's `latest` tag, which a release candidate has reached before, and a
+  relay minor release can change defaults, so a relay bump always waits for a
+  person, who also decides whether it ships as a chart patch or minor;
 - it touches nothing but `Chart.yaml` and the `digest:` lines of `values.yaml`;
 - GitHub reports it mergeable and every check on the head commit finished as
   success, neutral or skipped.

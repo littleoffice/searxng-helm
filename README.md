@@ -259,7 +259,7 @@ Report vulnerabilities privately: [docs/SECURITY.md](https://github.com/littleof
 | [Architecture](https://github.com/littleoffice/searxng-helm/blob/main/docs/architecture.md) | What the chart renders, every NetworkPolicy rule, starting without an init container |
 | [Security model](https://github.com/littleoffice/searxng-helm/blob/main/docs/security-model.md) | The security posture, render-time enforcement, where each credential lives, GitOps |
 | [Metrics](https://github.com/littleoffice/searxng-helm/blob/main/docs/observability.md) | ServiceMonitors, what each `/metrics` endpoint exposes, scrape credentials |
-| [Upgrading to 2.0.0](https://github.com/littleoffice/searxng-helm/blob/main/docs/upgrading.md) | Values that moved, settings.yml out of values, the NetworkPolicy behaviour change |
+| [Upgrading](https://github.com/littleoffice/searxng-helm/blob/main/docs/upgrading.md) | Relay v2.3.0 defaults; for 2.0.0, values that moved, settings.yml out of values, the NetworkPolicy behaviour change |
 | [Examples](https://github.com/littleoffice/searxng-helm/blob/main/examples/README.md) | Ready-made values files and Secrets, and which Secrets an install needs |
 | [Supply-chain statement](https://github.com/littleoffice/searxng-helm/blob/main/docs/supply-chain.md) | How the code was written, the images and their pins, build provenance, verification, known gaps |
 | [Security policy](https://github.com/littleoffice/searxng-helm/blob/main/docs/SECURITY.md) | Supported versions and how to report a vulnerability |

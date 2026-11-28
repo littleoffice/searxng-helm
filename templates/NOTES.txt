@@ -117,15 +117,15 @@ Things worth checking
 
 [MCP relay: {{ $r.name }}] http://{{ include "searxng.relay.fullname" $inst }}.{{ $.Release.Namespace }}.svc:{{ $r.service.port }}/
   search.formats in your settings.yml must include `json`, or every call fails.
-  Bearer tokens are generated into Secret/{{ include "searxng.relay.secretName" $inst }}, one
-  per identity. Read one out for a client with:
+  Bearer tokens are {{ if $r.auth.existingSecret }}read from your{{ else }}generated into{{ end }} Secret/{{ include "searxng.relay.secretName" $inst }}{{ if not $r.auth.existingSecret }}, one
+  per identity{{ end }}. Read one out for a client with:
     kubectl -n {{ $.Release.Namespace }} get secret {{ include "searxng.relay.secretName" $inst }} \
       -o jsonpath='{.data.{{ include "searxng.relay.secretKey" $inst }}}' | base64 -d
 {{- if $r.existingConfigMap }}
   Configured from ConfigMap/{{ $r.existingConfigMap }}{{ if $.Values.mcpRelay.config }}, layered over
-  ConfigMap/{{ include "searxng.relay.globalConfigName" $ }}{{ end }}. The chart does not read either, so
-  it cannot hash them: `kubectl rollout restart deployment/{{ include "searxng.relay.fullname" $inst }}`
-  after an edit.
+  ConfigMap/{{ include "searxng.relay.globalConfigName" $ }} (mcpRelay.config, which rolls the pods
+  when it changes){{ end }}. The chart does not read ConfigMap/{{ $r.existingConfigMap }}, so it cannot
+  hash it: `kubectl rollout restart deployment/{{ include "searxng.relay.fullname" $inst }}` after an edit.
 {{- else if $.Values.mcpRelay.config }}
   Configured from ConfigMap/{{ include "searxng.relay.globalConfigName" $ }} (mcpRelay.config).
   Give this instance its own `existingConfigMap` to override any of it.
@@ -144,10 +144,11 @@ Things worth checking
 {{- end }}
 {{- if gt (int $r.replicaCount) 1 }}
 
-  >> replicaCount is {{ $r.replicaCount }}. MCP sessions live in each pod's memory, so a
-  >> client's session ID is only valid on the pod that issued it: put
-  >> MCP_STATELESS=true in this instance's ConfigMap, or add session affinity
-  >> at the ingress. The chart cannot read that ConfigMap, so it cannot check.
+  >> replicaCount is {{ $r.replicaCount }}. MCP sessions, the source ledger and the URLs a
+  >> caller was shown live in each pod's memory: add session affinity at the
+  >> ingress. MCP_STATELESS=true keeps sessions working without it, at the cost
+  >> of a partial source list and spurious URL confirmations. The chart cannot
+  >> read this instance's ConfigMap, so it cannot check.
 {{- if not (include "searxng.relay.fenceKeyEnabled" $inst) }}
   >> Each pod also signs <sec:fence> elements with its own key, generated at
   >> start, so a verifier facing the Service sees a different fingerprint per

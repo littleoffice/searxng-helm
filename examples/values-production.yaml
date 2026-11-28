@@ -98,8 +98,9 @@ valkey:
 # -----------------------------------------------------------------------------
 mcpRelay:
   enabled: true
-  image:
-    tag: "v1.0.0"           # pin a real upstream release
+  # The image stays at the digest values.yaml pins, which is the relay release
+  # this chart version was tested with. A tag set here is ignored while that
+  # digest is set.
 
   # Everything non-secret about the relays lives in ConfigMaps you manage. This
   # one is shared by every instance; give an instance its own

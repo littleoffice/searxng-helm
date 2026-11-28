@@ -4,13 +4,14 @@
 # only when it moves an image that matters.
 #
 # The PR batches every values.yaml digest (renovate.json, `groupName: chart
-# images`). Two of those images are worth shipping without a human:
+# images`). One of those images is worth shipping without a human:
 #   - searxng/searxng: engine fixes. Upstream sites change under the scrapers
 #     constantly, and a stale image is a search instance that quietly returns
 #     less.
-#   - littleoffice/mcp-searxng-relay: the relay's security and feature set.
 # The others (chainguard/curl for `helm test`, valkey and its exporter) are not
 # mission critical, so a PR that moves only those keeps waiting for a person.
+# A PR that moves littleoffice/mcp-searxng-relay always waits for a person,
+# even when it also bumps searxng (see held_paths).
 #
 # A PR is merged only if ALL of the following hold; anything else is skipped
 # with the reason in the log and the job summary, and retried on the next run:
@@ -20,7 +21,8 @@
 #   3. it touches nothing but Chart.yaml and values.yaml, and in values.yaml
 #      nothing but `digest:` lines -- the same shape ci.yaml's version job
 #      treats as a patch. Anything more is a change someone has to read;
-#   4. the searxng and/or mcp-searxng-relay digest differs from the merge base;
+#   4. the searxng digest differs from the merge base, and the
+#      mcp-searxng-relay digest does not;
 #   5. GitHub reports it mergeable, and every check run and commit status on
 #      the head commit has finished as success, neutral or skipped (and there
 #      is at least one);
@@ -48,8 +50,19 @@ label="chart-image"
 
 # The images whose bump makes the PR worth merging unattended, as yq paths
 # into values.yaml.
+#
+# The relay is deliberately not here. Renovate follows its `latest` tag, which
+# a release candidate has reached before (v2.3.0-rc1), and a relay minor
+# release can change defaults a running deployment depends on (v2.3.0 turned
+# images off and URL provenance on). Either would ship unattended as a chart
+# patch. A PR that bumps the relay waits for a person, who also decides
+# whether the chart release is a patch or a minor.
 critical_paths=(
   ".image.digest"           # searxng/searxng
+)
+
+# Images whose bump keeps the whole PR for a person, whatever else it moves.
+held_paths=(
   ".mcpRelay.image.digest"  # littleoffice/mcp-searxng-relay
 )
 
@@ -139,7 +152,17 @@ for pr in ${prs}; do
     fi
   done
   if [ "${#bumped[@]}" -eq 0 ]; then
-    note "${ref}: bumps neither searxng nor mcp-searxng-relay; left for review."
+    note "${ref}: does not bump searxng; left for review."
+    continue
+  fi
+  held=""
+  for path in "${held_paths[@]}"; do
+    if [ "$(yq -r "${path}" <<< "${base_values}")" != "$(yq -r "${path}" <<< "${head_values}")" ]; then
+      held="$(yq -r "${path%.digest}.repository" <<< "${head_values}")"
+    fi
+  done
+  if [ -n "${held}" ]; then
+    note "${ref}: bumps ${held}, which needs a person to merge it; left for review."
     continue
   fi
 

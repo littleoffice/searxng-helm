@@ -27,15 +27,20 @@ spec:
   template:
     metadata:
       {{/*
-      Conditional as a whole: with auth.existingSecret and no commonAnnotations
-      there is nothing to write, and a bare `annotations:` key serialises as
-      null.
+      Conditional as a whole: with auth.existingSecret, no mcpRelay.config and
+      no commonAnnotations there is nothing to write, and a bare
+      `annotations:` key serialises as null.
       */}}
-      {{- if or (not $r.auth.existingSecret) $.Values.commonAnnotations }}
+      {{- if or (not $r.auth.existingSecret) $.Values.mcpRelay.config $.Values.commonAnnotations }}
       annotations:
+        {{- with $.Values.mcpRelay.config }}
+        # The relay reads its environment once at startup; roll the pods when
+        # the shared ConfigMap the chart renders from mcpRelay.config changes.
+        checksum/config: {{ toJson . | sha256sum }}
+        {{- end }}
         {{- if not $r.auth.existingSecret }}
-        # The token file is mounted with subPath semantics via a Secret volume;
-        # roll the pods when the token set changes.
+        # The token file is mounted from a Secret volume and read once at
+        # startup; roll the pods when the token set changes.
         #
         # Only when the chart renders that file. With auth.existingSecret the
         # Secret is yours, searxng.relay.tokenFile has nothing in the cluster to

@@ -578,17 +578,6 @@ does not exist in the image is the shape the rest of this chart uses too.
 {{- printf "/etc/mcp-fence/%s" (include "searxng.relay.fenceKeySecretKey" .) -}}
 {{- end -}}
 
-{{/*
-Environment variable names the chart sets itself, from objects it renders. A
-ConfigMap naming any of these is overridden rather than obeyed, because the
-container would otherwise be able to disagree with the Service, the mounted
-Secret or the SearXNG it is wired to. Listed here so the guard below and the
-documentation cannot drift apart.
-*/}}
-{{- define "searxng.relay.chartOwnedEnv" -}}
-MCP_PORT SEARXNG_URL MCP_AUTH_TOKEN_FILE FENCE_SIGNING_KEY_FILE SEARXNG_TOKENS MCP_HEALTH_TOKEN MCP_METRICS_TOKEN
-{{- end -}}
-
 {{/* Name of the ConfigMap holding mcpRelay.config, applied to every instance. */}}
 {{- define "searxng.relay.globalConfigName" -}}
 {{- printf "%s-mcp-relay-config" (include "searxng.fullname" .) | trunc 63 | trimSuffix "-" -}}
@@ -622,8 +611,8 @@ Every one of these has a Secret of its own; refusing here keeps the rule that
 no values field anywhere takes secret material.
 */}}
 {{- range $k, $v := .Values.mcpRelay.config -}}
-{{- if has $k (list "MCP_AUTH_TOKEN" "MCP_AUTH_TOKENS" "MCP_HEALTH_TOKEN" "MCP_METRICS_TOKEN" "SEARXNG_TOKENS" "FENCE_SIGNING_KEY" "AUTH_PASSWORD") -}}
-{{- fail (printf "mcpRelay.config.%s is a credential, and mcpRelay.config is rendered into a ConfigMap. Use the matching Secret instead: auth.existingSecret, healthToken.existingSecret, metrics.existingSecret, searxngTokens.existingSecret or fenceKey.existingSecret." $k) -}}
+{{- if has $k (list "MCP_AUTH_TOKEN" "MCP_AUTH_TOKENS" "MCP_HEALTH_TOKEN" "MCP_METRICS_TOKEN" "SEARXNG_TOKENS" "FENCE_SIGNING_KEY" "AUTH_PASSWORD" "SEARXNG_USER_TOKEN_CLIENT_SECRET") -}}
+{{- fail (printf "mcpRelay.config.%s is a credential, and mcpRelay.config is rendered into a ConfigMap. Use the matching Secret instead: auth.existingSecret, healthToken.existingSecret, metrics.existingSecret, searxngTokens.existingSecret or fenceKey.existingSecret; for the relay's own *_FILE variables, mount a Secret with instances[].extraVolumes." $k) -}}
 {{- end -}}
 {{- end -}}
 {{- if not .Values.mcpRelay.instances -}}

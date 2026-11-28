@@ -593,7 +593,8 @@ networkPolicy:
       # Add "::/0" here if your cluster is dual-stack and engines resolve to v6.
       ipv6Cidrs: []
       ipv6Except:
-        - "fd00::/8"
+        # The whole unique-local range (RFC 4193), not just its fd00::/8 half.
+        - "fc00::/7"
         - "fe80::/10"
 
     extra: []
@@ -635,6 +636,7 @@ mcpRelay:
     repository: littleoffice/mcp-searxng-relay
     # Upstream publishes vX.Y.Z tags plus `latest`. Pin a version.
     tag: ""
+    # v2.2.0. Renovate moves the digest, not this line: update both together.
     digest: "sha256:306b2dba092264259a085459a07d0d160d05ff49631a822739bd1729182cf580"
     pullPolicy: IfNotPresent
 
@@ -687,10 +689,13 @@ mcpRelay:
   # `instances` below is what actually creates relays.
   # ===========================================================================
   defaults:
-    # Sessions live in each pod's memory, so with >1 replica a client's session
-    # ID is only valid on the pod that issued it. Put MCP_STATELESS=true in the
-    # instance's ConfigMap before raising this, or add session affinity at the
-    # ingress. The chart cannot read that ConfigMap, so it cannot warn you.
+    # Sessions, the source ledger and (relay v2.3+) the URLs a caller was shown
+    # live in each pod's memory, so with >1 replica add session affinity at
+    # the ingress before raising this. MCP_STATELESS=true in the instance's
+    # ConfigMap also keeps sessions working, but a caller round-robined across
+    # pods then sees part of its source list and gets asked about, or refused,
+    # URLs it was shown on another pod. The chart cannot read that ConfigMap,
+    # so it cannot warn you.
     replicaCount: 1
 
     # The relay drains in-flight requests for up to 30s on SIGTERM, then exits
@@ -928,10 +933,12 @@ mcpRelay:
   #
   # Its keys become environment variables, layered over mcpRelay.config above.
   # The chart never reads it, so editing it does not roll the pods —
-  # `kubectl rollout restart` after a change. These keys are set by the chart
-  # and cannot be overridden from a ConfigMap, because objects it renders
-  # depend on them: MCP_PORT, SEARXNG_URL, MCP_AUTH_TOKEN_FILE,
-  # FENCE_SIGNING_KEY_FILE, SEARXNG_TOKENS, MCP_HEALTH_TOKEN, MCP_METRICS_TOKEN.
+  # `kubectl rollout restart` after a change. Keys the chart sets itself win
+  # over a ConfigMap, because objects it renders depend on them. They are
+  #   always set by the chart: MCP_PORT, SEARXNG_URL, MCP_AUTH_TOKEN_FILE.
+  #   Set by the chart, and then winning, only while their feature is on:
+  #   SEARXNG_TOKENS (searxngTokens), FENCE_SIGNING_KEY_FILE (fenceKey),
+  #   MCP_HEALTH_TOKEN (healthToken), MCP_METRICS_TOKEN (metrics.enabled).
   instances:
     - name: default
       existingConfigMap: ""
@@ -954,7 +961,8 @@ mcpRelay:
 # gated on that component's own metrics toggle, because none of these endpoints
 # exist until you turn them on:
 #   searxng.metrics.enabled   -> SearXNG OpenMetrics  (basic auth)
-#   mcpRelay.metrics.enabled  -> MCP relay metrics    (bearer auth)
+#   mcpRelay.defaults.metrics.enabled (or instances[].metrics.enabled)
+#                             -> MCP relay metrics    (bearer auth)
 #   valkey.metrics.enabled    -> redis_exporter sidecar (no auth, netpol-gated)
 metrics:
   serviceMonitor:

@@ -92,14 +92,16 @@ is a worked one. Four layers, and Kubernetes decides the winner — later
 | --- | --- | --- |
 | 1 | `mcpRelay.config` | Rendered into `<release>-searxng-mcp-relay-config` and applied to every instance. Fleet-wide limits. |
 | 2 | `instances[].existingConfigMap` | Yours. Overrides layer 1 for that instance. |
-| 3 | chart-owned `env` | `MCP_PORT`, `SEARXNG_URL`, `MCP_AUTH_TOKEN_FILE`, `FENCE_SIGNING_KEY_FILE`, and the `secretKeyRef`s for `SEARXNG_TOKENS`, `MCP_HEALTH_TOKEN`, `MCP_METRICS_TOKEN`. Naming any of these in a ConfigMap is ignored — the container would otherwise be able to disagree with the Service, the mounted Secret, or the SearXNG it is wired to. |
+| 3 | chart-owned `env` | Always: `MCP_PORT`, `SEARXNG_URL`, `MCP_AUTH_TOKEN_FILE`. Only while the feature is on: `FENCE_SIGNING_KEY_FILE` (`fenceKey`), and the `secretKeyRef`s for `SEARXNG_TOKENS` (`searxngTokens`), `MCP_HEALTH_TOKEN` (`healthToken`) and `MCP_METRICS_TOKEN` (`metrics.enabled`). Where the chart sets one, the same key in a ConfigMap is overridden, so the container cannot disagree with the Service, the mounted Secret or the SearXNG it is wired to. With the feature off, a ConfigMap value takes effect. |
 | 4 | `instances[].extraEnv` | For a `valueFrom` the chart does not model. Wins over everything. |
 
 Two consequences worth stating. The chart cannot read a ConfigMap, so it cannot
 validate what is in one: a bad `LOG_LEVEL` or `FETCH_PROXY_ALL` without
 `FETCH_PROXY` fails the relay's own startup rather than the render. And it
-cannot hash one either, so editing it does not roll the pods —
-`kubectl rollout restart deployment/<release>-searxng-mcp-relay[-<instance>]`.
+cannot hash one either, so editing an `existingConfigMap` does not roll the
+pods — `kubectl rollout restart deployment/<release>-searxng-mcp-relay[-<instance>]`.
+Layer 1 is different: the chart renders it, so a change to `mcpRelay.config`
+rolls every instance on the next `helm upgrade`.
 
 `mcpRelay.config` is guarded: credential-shaped keys (`MCP_AUTH_TOKEN`,
 `MCP_METRICS_TOKEN`, `SEARXNG_TOKENS`, `FENCE_SIGNING_KEY`, …) are refused,
@@ -267,10 +269,14 @@ Its annotations pass through the same way as SearXNG's:
 
 ## Replicas and sessions
 
-Sessions live in each pod's memory. With `replicaCount > 1` a client's session
-ID is only valid on the pod that issued it, so either stay at 1 replica, put
-`MCP_STATELESS=true` in that instance's ConfigMap (trading server-validated
-session IDs for restart-survivability), or add session affinity at the ingress.
+Sessions live in each pod's memory, and so do the source ledger behind
+`searxng_session_sources` and, from relay v2.3.0, the set of URLs a caller has
+been shown, which [URL provenance](https://github.com/littleoffice/mcp-searxng-relay/blob/main/docs/security-model.md#where-a-url-came-from)
+checks fetches against. With `replicaCount > 1`, add session affinity at the
+ingress, or stay at 1 replica. `MCP_STATELESS=true` in the instance's ConfigMap
+keeps sessions working across pods, but a caller round-robined between them sees
+part of its source list, and is asked about, or refused, URLs it was shown on
+another pod.
 
 The chart notes the risk when an instance has more than one replica, but it
 cannot check whether you did anything about it: `MCP_STATELESS` lives in a
