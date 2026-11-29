@@ -85,7 +85,7 @@
           "properties": {
             "type": {
               "type": "string",
-              "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"]
+              "enum": ["ClusterIP", "NodePort", "LoadBalancer"]
             },
             "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
             "annotations": { "type": "object" },
@@ -148,7 +148,7 @@
         "digest": {
           "type": "string",
           "description": "Empty, or an algorithm-prefixed digest. Takes precedence over tag.",
-          "pattern": "^(|sha256:[a-fA-F0-9]{64}|sha512:[a-fA-F0-9]{128})$"
+          "pattern": "^(|sha256:[0-9a-f]{64})$"
         },
         "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
       }
@@ -426,7 +426,7 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["ClusterIP", "NodePort", "LoadBalancer", "ExternalName"]
+          "enum": ["ClusterIP", "NodePort", "LoadBalancer"]
         },
         "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
         "nodePort": { "$ref": "#/definitions/intOrEmptyString" },

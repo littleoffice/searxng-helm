@@ -15,9 +15,12 @@
 # The full list of what can go in here is the relay's own config table:
 # https://github.com/littleoffice/mcp-searxng-relay#configuration
 #
-# These are set by the chart and ignored if you name them here: MCP_PORT,
-# SEARXNG_URL, MCP_AUTH_TOKEN_FILE, FENCE_SIGNING_KEY_FILE, SEARXNG_TOKENS,
-# MCP_HEALTH_TOKEN, MCP_METRICS_TOKEN. Credentials belong in the Secrets in
+# Keys the chart sets itself win over this ConfigMap. They are
+#   always set by the chart: MCP_PORT, SEARXNG_URL, MCP_AUTH_TOKEN_FILE.
+#   Set by the chart, and then winning, only while their feature is on:
+#   SEARXNG_TOKENS (searxngTokens), FENCE_SIGNING_KEY_FILE (fenceKey),
+#   MCP_HEALTH_TOKEN (healthToken), MCP_METRICS_TOKEN (metrics.enabled).
+# With a feature off, the same key here takes effect. Credentials belong in the Secrets in
 # secrets.example.yaml, not here — a ConfigMap is world-readable to anything
 # with get access to the namespace.
 apiVersion: v1

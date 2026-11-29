@@ -1,8 +1,8 @@
 name: Auto-merge chart images
 
 # Merges Renovate's grouped chart-image PR once it has been open for a week,
-# all checks are green, and it bumps searxng and/or mcp-searxng-relay. A PR
-# that only moves curl or valkey is left for a person. The rules live in
+# all checks are green, and it bumps searxng. A PR that only moves curl or
+# valkey, or that moves mcp-searxng-relay at all, is left for a person. The rules live in
 # .github/ci/automerge-chart-images.sh; see .github/ci/README.md
 # ("Automated updates").
 
