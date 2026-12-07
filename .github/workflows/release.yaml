@@ -201,7 +201,7 @@ jobs:
 
       - name: Install cosign
         if: steps.chart.outputs.released == 'true'
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       # Keyless: the signing certificate is bound to this workflow's OIDC
       # identity and expires in minutes, so there is no key to rotate or leak.
