@@ -40,7 +40,7 @@ image:
   # Falls back to .Chart.AppVersion when empty. Pin this.
   tag: ""
   # If set, takes precedence over `tag`. e.g. "sha256:abc123..."
-  digest: "sha256:2c7656ab9a5f6d50783c9345174d126c070de859ac784045b603b90db7effcd0"
+  digest: "sha256:bade17a7edf206091d44fa6230705e3710a99c72c8a050bfa6d9e9c3abbb14a5"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -447,7 +447,7 @@ valkey:
     registry: cgr.dev
     repository: chainguard/valkey
     tag: ""
-    digest: "sha256:08a417de41f59aab8f53ef6d6e76baa0717138ee129a713f715952f30a69b5d5"
+    digest: "sha256:78cd55f72fae36dcc6e4d681d359583834cef329ea0f091122c0f38aaeeccaab"
     pullPolicy: IfNotPresent
 
   # Password is generated and stored in a Secret, then rendered into
@@ -612,7 +612,7 @@ tests:
     registry: cgr.dev
     repository: chainguard/curl
     tag: ""
-    digest: "sha256:f85c55beb1c1fcf7e88453f709ae2889d8389c8777d49f4cc622250637dd709a"
+    digest: "sha256:107dafb3f6b5d41da1b9fd081c8cc71a37cfe577cf55810ddb85efe7ad90b3a5"
 
 # -----------------------------------------------------------------------------
 # MCP relay — littleoffice/mcp-searxng-relay
