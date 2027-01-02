@@ -40,7 +40,7 @@ image:
   # Falls back to .Chart.AppVersion when empty. Pin this.
   tag: ""
   # If set, takes precedence over `tag`. e.g. "sha256:abc123..."
-  digest: "sha256:a49d5072fcdf5a5b3e907815e65103e44a155be986a8d92d617a5f6f38b39cf2"
+  digest: "sha256:2ed146987413cda5e82eda3406d5d4e037a5adb2b7b8ab6d43a116761412c3b1"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -421,7 +421,7 @@ valkey:
       registry: docker.io
       repository: oliver006/redis_exporter
       tag: ""
-      digest: "sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9"
+      digest: "sha256:fc7bcb37a53b0e2d29f5714d7fb7bc34a6fc43384e47dd2a9e3d85a14777806c"
       pullPolicy: IfNotPresent
     port: 9121
     resources:
@@ -447,7 +447,7 @@ valkey:
     registry: cgr.dev
     repository: chainguard/valkey
     tag: ""
-    digest: "sha256:76854c4912e0a7c40cc8e7afca0f28e0e9a8ada72c105414de51663039924d83"
+    digest: "sha256:0a9fc68c2b7ad8177fefac10101555aeaa2c524b27c95d69819424a94d9d413d"
     pullPolicy: IfNotPresent
 
   # Password is generated and stored in a Secret, then rendered into
@@ -612,7 +612,7 @@ tests:
     registry: cgr.dev
     repository: chainguard/curl
     tag: ""
-    digest: "sha256:4e81f50fa1a896303eb0cf2727415302927ff59db7a2245beec281e0f6d7f192"
+    digest: "sha256:e356056fcd9e0a4a4892b1a9c1088ea4600f397babcc58ff696a35a4fe5f8edd"
 
 # -----------------------------------------------------------------------------
 # MCP relay — littleoffice/mcp-searxng-relay
